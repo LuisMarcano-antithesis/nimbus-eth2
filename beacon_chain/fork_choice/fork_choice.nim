@@ -94,7 +94,7 @@ proc update_justified(
   trace "Updating justified",
     store = self.justified.checkpoint, state = justified
   self.justified = BalanceCheckpoint(
-    checkpoint: Checkpoint(root: blck.root, epoch: epochRef.epoch),
+    checkpoint: justified,
     total_active_balance: epochRef.total_active_balance,
     balances: epochRef.effective_balances)
 
@@ -295,7 +295,8 @@ proc process_block*(self: var ForkChoice,
   # Add proposer score boost if the block is timely
   let slot = self.checkpoints.time.slotOrZero(dag.timeParams)
   if slot == blck.slot and
-      self.checkpoints.time < slot.attestation_deadline(dag.timeParams) and
+      self.checkpoints.time < slot.attestation_deadline(
+        dag.timeParams, typeof(blck).kind) and
       self.checkpoints.proposer_boost_root == ZERO_HASH:
     self.checkpoints.proposer_boost_root = blckRef.root
 
